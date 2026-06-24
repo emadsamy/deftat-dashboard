@@ -1,0 +1,2 @@
+(this["webpackJsonpdeftat-dashboard"]=this["webpackJsonpdeftat-dashboard"]||[]).push([[60],{498:function(t,e,a){"use strict";a.d(e,"a",(function(){return n}));var n=function(){return localStorage.getItem("token")}},883:function(t,e,a){"use strict";a.r(e);a(1);var n=a(10),o=a(498),r=(a(13),a(501),a(11));e.default=function(){Object(n.f)();var t="";return localStorage.removeItem("token"),Object(o.a)()||(t=Object(r.jsx)(n.a,{to:"/login"})),t}}}]);
+//# sourceMappingURL=60.d6efde0e.chunk.js.map

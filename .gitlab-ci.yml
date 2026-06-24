@@ -1,0 +1,21 @@
+stages:
+    - deploy
+access_server_prod:
+    stage: deploy
+    only:
+        - main
+    before_script:
+        - /bin/chmod 0600 /builds/goodat/dashboard.tmp/SSH_KEY_DEFT_HOST
+    script:
+        - ssh -p 7822 -o StrictHostKeyChecking=no -i $SSH_KEY_DEFT_HOST deftatco@az1-ts113.a2hosting.com "
+            cd website/PROD/dashboard && git pull"
+
+access_server_uat:
+    stage: deploy
+    only:
+        - development
+    before_script:
+        - /bin/chmod 0600 /builds/goodat/dashboard.tmp/SSH_KEY_DEFT_HOST
+    script:
+        - ssh -p 7822 -o StrictHostKeyChecking=no -i $SSH_KEY_DEFT_HOST deftatco@az1-ts113.a2hosting.com "
+            cd website/UAT/dashboard && git pull"

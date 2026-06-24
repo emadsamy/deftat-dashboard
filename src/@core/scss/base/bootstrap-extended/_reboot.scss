@@ -1,0 +1,38 @@
+a {
+  &:focus {
+    outline: none;
+  }
+}
+
+a:not([href]) {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+.nav-link-item {
+  color: #666;
+}
+button.gradient-color-picker {
+  color: transparent !important;
+  width: 100% !important;
+  position: relative;
+  overflow: hidden;
+  background: none !important;
+  border-color: #d8d6de !important;
+}
+.gcp-background {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+}
+.gradient-color-picker-container {
+  padding: 5px;
+}

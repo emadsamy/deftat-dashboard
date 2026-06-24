@@ -1,0 +1,38 @@
+.placesContainer {
+  position: relative;
+}
+.dropdownList {
+  position: absolute;
+  top: 110%;
+  width: 100%;
+  left: 0;
+  z-index: 100;
+  background: #fff;
+  border: 1px solid #d8d6de;
+  border-radius: 0.357rem;
+}
+.ddItem {
+  width: 100%;
+  border-bottom: 1px solid #d8d6de;
+}
+.ddItem:last-of-type {
+  border: none;
+}
+.ddItem button {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border-radius: 0.358rem;
+  line-height: 1.4;
+  text-align: left;
+  border-radius: 0;
+}
+.ddItem button:hover {
+  background: #eee;
+}
+.ddItem button:active {
+  background: #ddd;
+}
+.description {
+  color: #a5a4a4;
+  margin-top: 2px;
+}

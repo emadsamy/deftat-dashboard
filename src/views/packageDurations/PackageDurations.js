@@ -1,0 +1,363 @@
+// ** React Imports
+import { Fragment, useState, forwardRef, useEffect } from 'react'
+import { Navigate, NavLink } from 'react-router-dom'
+import axios from 'axios'
+import { Helmet } from 'react-helmet'
+
+// ** Custom Components
+import Avatar from '@components/avatar'
+
+// ** Third Party Components
+import ReactPaginate from 'react-paginate'
+import DataTable from 'react-data-table-component'
+import { ChevronDown, Archive, Share, Printer, FileText, File, Grid, Copy, Plus, MoreVertical, Edit, Trash } from 'react-feather'
+import Swal from 'sweetalert2'
+import withReactContent from 'sweetalert2-react-content'
+const MySwal = withReactContent(Swal)
+import { useDispatch, useSelector } from "react-redux"
+import { fetchPackageDurations, closeModal } from "../../redux/packageDurations/index"
+import { GetJwt } from '../../helpers/index'
+
+// ** Reactstrap Imports
+import {
+  Row,
+  Col,
+  Card,
+  Input,
+  Label,
+  Button,
+  CardTitle,
+  CardHeader,
+  DropdownMenu,
+  DropdownItem,
+  DropdownToggle,
+  UncontrolledButtonDropdown,
+  UncontrolledDropdown,
+  Spinner,
+  Toast, 
+  ToastBody, 
+  ToastHeader,
+  Badge
+} from 'reactstrap'
+
+
+// ** Bootstrap Checkbox Component
+const BootstrapCheckbox = forwardRef((props, ref) => (
+  <div className='form-check'>
+    <Input type='checkbox' ref={ref} {...props} />
+  </div>
+))
+
+const PackageDurations = () => {
+  
+  // ** States
+  const [toaster, setToaster] = useState(false)
+  const [searchValue, setSearchValue] = useState('')
+  const [filteredData, setFilteredData] = useState([])
+  const [dataObj, setDataObj] = useState({})
+  
+  const [currentPage, setCurrentPage] = useState(0)
+  const [counterRows, setCounterRows] = useState(10)
+  const [dataRowsCounter, setDataRowsCounter] = useState(0)
+
+  const dispatch = useDispatch()
+  const data = useSelector((state) => state.packageDurations.data)
+  const loading =  useSelector((state) => state.packageDurations.loading)
+
+  // ** Vars
+const states = ['success', 'danger', 'warning', 'info', 'dark', 'primary', 'secondary']
+
+const status = {
+  1: { title: 'Current', color: 'light-primary' },
+  2: { title: 'Professional', color: 'light-success' },
+  3: { title: 'Rejected', color: 'light-danger' },
+  4: { title: 'Resigned', color: 'light-warning' },
+  5: { title: 'Applied', color: 'light-info' }
+}
+
+useEffect(() => {
+  dispatch(fetchPackageDurations())
+}, [dispatch])
+
+  // ** Table Common Column
+const columns = [
+  {
+    name: 'Package Name',
+    sortable: row => row.user_name,
+    minWidth: '180px',
+    selector: row => { return <NavLink style={{fontWeight: '800'}} className='text-capitalize nav-link-item' to={`/users/${row.user_id}/edit`}>{row.user_name}</NavLink> }
+  },
+  {
+    name: 'Package Name',
+    sortable: row => row.package_name,
+    minWidth: '70px',
+    selector: row => { return <NavLink style={{fontWeight: '800'}} className='text-capitalize nav-link-item' to={`/packages/${row.package_id}/edit`}>{row.package_name}</NavLink> }
+  },
+  {
+    name: 'Num Of Months',
+    sortable: row => row.number_of_months,
+    maxWidth: '70px',
+    cell: row => { return <Badge className='text-capitalize' color={'light-secondary'}>{row.number_of_months}</Badge> }
+  },
+  {
+    name: 'Total Price',
+    sortable: row => row.total_price,
+    minWidth: '80px',
+    cell: row => { return <Badge className='text-capitalize' color={'light-success'}>$ {row.total_price}</Badge> }
+  },
+  {
+    name: 'Start Date',
+    sortable: row => row.start_date,
+    minWidth: '80px',
+    cell: row => row.start_date
+  },
+  {
+    name: 'End Date',
+    sortable: row => row.end_date,
+    minWidth: '80px',
+    cell: row => row.end_date
+  },
+  {
+    name: 'Canceled At',
+    sortable: row => row.canceled_at,
+    minWidth: '80px',
+    cell: row => { return row.canceled_at ? row.canceled_at : 'Not Selected' }
+  },
+  {
+    name: 'Created At',
+    sortable: true,
+    minWidth: '100px',
+    selector: row => row.created_at
+  },
+  {
+    name: 'Actions',
+    allowOverflow: true,
+    maxWidth: '50px',
+    cell: (row, index) => {
+      return (
+        <div className='d-flex'>
+          <UncontrolledDropdown>
+            <DropdownToggle className='pe-1' tag='span'>
+              <MoreVertical size={15} />
+            </DropdownToggle>
+            <DropdownMenu end>
+              <NavLink to={`${row.id}/edit`}>
+                <DropdownItem tag='button' className='w-100'>
+                  <Edit size={15} />
+                  <span className='align-middle ms-50'>View / Edit</span>
+                </DropdownItem>
+              </NavLink>
+            </DropdownMenu>
+          </UncontrolledDropdown>
+        </div>
+      )
+    }
+  }
+]
+
+  // ** Function to handle filter
+  const handleFilter = e => {
+    const value = e.target.value
+    let updatedData = []
+    setSearchValue(value)
+
+    const status = {
+      1: { title: 'Un Active', color: 'light-danger'},
+      2: { title: 'Active', color: 'light-success'}
+    }
+
+    if (value.length) {
+      updatedData = data.filter(item => {
+        const startsWith =
+          item.user_name.toLowerCase().startsWith(value.toLowerCase()) ||
+          item.package_name.toLowerCase().startsWith(value.toLowerCase()) ||
+          item.user_id?.toLowerCase().startsWith(value?.toLowerCase()) ||
+          item.package_id?.toLowerCase().startsWith(value?.toLowerCase()) ||
+          item.created_at?.toLowerCase().startsWith(value?.toLowerCase()) ||
+          item.start_date?.toLowerCase().startsWith(value?.toLowerCase()) ||
+          item.end_date?.toLowerCase().startsWith(value?.toLowerCase()) ||
+          item.canceled_at?.toLowerCase().startsWith(value?.toLowerCase()) ||
+          item.number_of_months?.toLowerCase().startsWith(value?.toLowerCase()) ||
+          item.total_price?.toLowerCase().startsWith(value?.toLowerCase())
+
+        const includes =
+          item.user_name.toLowerCase().includes(value.toLowerCase()) ||
+          item.package_name.toLowerCase().includes(value.toLowerCase()) ||
+          item.user_id?.toLowerCase().includes(value?.toLowerCase()) ||
+          item.package_id?.toLowerCase().includes(value?.toLowerCase()) ||
+          item.created_at?.toLowerCase().includes(value?.toLowerCase()) ||
+          item.start_date?.toLowerCase().includes(value?.toLowerCase()) ||
+          item.end_date?.toLowerCase().includes(value?.toLowerCase()) ||
+          item.canceled_at?.toLowerCase().includes(value?.toLowerCase()) ||
+          item.number_of_months?.toLowerCase().includes(value?.toLowerCase()) ||
+          item.total_price?.toLowerCase().includes(value?.toLowerCase())
+
+        if (startsWith) {
+          return startsWith
+        } else if (!startsWith && includes) {
+          return includes
+        } else return null
+      })
+      setFilteredData(updatedData)
+      setDataRowsCounter(updatedData.length)
+      setSearchValue(value)
+    } else {
+      setDataRowsCounter(data.length)
+    }
+  }
+
+  // ** Function to handle Pagination
+  const handlePagination = page => {
+    setCurrentPage(page.selected)
+  }
+
+  // ** Custom Pagination
+  // const CustomPagination = () => (
+  //   <ReactPaginate
+  //     previousLabel=''
+  //     nextLabel=''
+  //     forcePage={currentPage}
+  //     onPageChange={page => handlePagination(page)}
+  //     pageCount={searchValue.length ? Math.ceil(filteredData.length / counterRows) : Math.ceil(data.length / counterRows) || 1}
+  //     breakLabel='...'
+  //     pageRangeDisplayed={2}
+  //     marginPagesDisplayed={2}
+  //     activeClassName='active'
+  //     pageClassName='page-item'
+  //     breakClassName='page-item'
+  //     nextLinkClassName='page-link'
+  //     pageLinkClassName='page-link'
+  //     breakLinkClassName='page-link'
+  //     previousLinkClassName='page-link'
+  //     nextClassName='page-item next-item'
+  //     previousClassName='page-item prev-item'
+  //     containerClassName='pagination react-paginate separated-pagination pagination-sm justify-content-end pe-1 mt-1'
+  //   />
+  // )
+
+  const CustomPagination = () => {
+    return <Row className='justify-content-between mx-0'>
+    <Col className='d-flex align-items-center justify-content-start mt-1 mb-1' md='auto' sm='auto'>
+      <div className='d-flex mt-md-0 mt-1'>
+      {dataRowsCounter ? dataRowsCounter : data.length} Total
+      </div>
+    </Col>
+    <Col className='d-flex align-items-center justify-content-start' md='auto' sm='auto'>
+      <ReactPaginate
+        previousLabel=''
+        nextLabel=''
+        forcePage={currentPage}
+        onPageChange={page => handlePagination(page)}
+        pageCount={searchValue.length ? Math.ceil(filteredData.length / counterRows) : Math.ceil(data.length / counterRows) || 1}
+        breakLabel='...'
+        pageRangeDisplayed={2}
+        marginPagesDisplayed={2}
+        activeClassName='active'
+        pageClassName='page-item'
+        breakClassName='page-item'
+        nextLinkClassName='page-link'
+        pageLinkClassName='page-link'
+        breakLinkClassName='page-link'
+        previousLinkClassName='page-link'
+        nextClassName='page-item next-item'
+        previousClassName='page-item prev-item'
+        containerClassName='pagination react-paginate separated-pagination pagination-sm justify-content-end mt-1'
+      />
+    </Col>
+  </Row>
+  }
+
+  const close = (
+    <button onClick={() => setToaster(false)} type='button' className='ms-1 btn-close'>
+      <span>×</span>
+    </button>
+  )
+
+  async function counterBoxHandler(e) {
+    setCounterRows(e.target.value)
+    setCurrentPage(0)
+    await dispatch(fetchPackageDurations())
+  }
+
+  let redirect = ""
+  if (!GetJwt()) {
+    redirect = <Navigate to="/login" />
+  }
+
+  return (
+    <Fragment>
+      {redirect}
+      <Helmet>
+        <title>{process.env.REACT_APP_NAME} | Packages</title>
+      </Helmet>
+      <Card>
+        <div className='table-bar d-flex align-items-center justify-content-between'>
+          <div className='d-flex align-items-center'>
+            <label htmlFor='rows-per-page'>Show</label>
+            <Input
+              className='mx-50'
+              type='select'
+              id='rows-per-page'
+              value={counterRows}
+              onChange={counterBoxHandler}
+              style={{ width: '5rem' }}
+            >
+              <option value='10'>10</option>
+              <option value='25'>25</option>
+              <option value='50'>50</option>
+              <option value='100'>100</option>
+            </Input>
+            <label htmlFor='rows-per-page'>Entries</label>
+          </div>
+
+          <div className='d-flex'>
+            <div className='table-bar-input d-flex align-items-center'>
+              <Label className='me-1 mb-0' for='search-input'>
+                  Search
+                </Label>
+                <Input
+                  className='dataTable-filter h-100'
+                  type='text'
+                  bsSize='sm'
+                  id='search-input'
+                  value={searchValue}
+                  onChange={handleFilter}
+                  disabled={loading}
+                />
+            </div>
+          </div>
+        </div>
+        {
+          loading ? <div className={`spinner-container`}><Spinner className='me-25' size='lg' /></div> : <div className='react-dataTable react-dataTable-selectable-rows'>
+            <DataTable
+              // noHeader
+              pagination
+              // selectableRows
+              columns={columns}
+              rowKey={(data) => data.id}
+              key={(data) => data.id}
+              paginationPerPage={counterRows}
+              className='react-dataTable'
+              sortIcon={<ChevronDown size={10} />}
+              paginationComponent={CustomPagination}
+              selectableRowsComponent={BootstrapCheckbox}
+              data={searchValue.length ? filteredData : data}
+              paginationDefaultPage={currentPage + 1}
+              paginationRowsPerPageOptions={[10, 25, 50, 100]}
+            />
+          </div>
+        }
+      </Card>
+      {
+        toaster ? <Toast className='toaster-tables'>
+          <ToastHeader close={close} icon='success'>Success</ToastHeader>
+          <ToastBody>
+            Successfully added new package
+          </ToastBody>
+        </Toast> : ''
+      }
+    </Fragment>
+  )
+}
+
+export default PackageDurations
